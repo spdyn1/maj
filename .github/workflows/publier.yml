@@ -131,7 +131,9 @@ jobs:
             titre="${titre:+$titre + }$nom"
           done <<< "$APKS"
           echo "TITRE=$titre" >> "$GITHUB_ENV"
-          git -C "$S" -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "$titre $VERSION"
+          # gardé pour le « pull --rebase » plus bas : il refait le commit, et échouait sans auteur quand une autre appli était publiée entre-temps
+          git -C "$S" config user.name "github-actions"; git -C "$S" config user.email "github-actions@users.noreply.github.com"
+          git -C "$S" commit -qm "$titre $VERSION"
           for essai in 1 2 3 4 5; do
             git -C "$S" push -q && exit 0
             sleep $((essai * 5)); git -C "$S" pull -q --rebase
